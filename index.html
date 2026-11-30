@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MRIGANK SINGH // ミリガンク — Producer, Guitarist &amp; Mix Engineer</title>
+    <meta
+      name="description"
+      content="Mrigank Singh — Producer, guitarist, mix engineer, and composer operating across Mumbai and Gurgaon, merging math rock, progressive metal, and glitchpop with flamenco and Indian film scoring."
+    />
+
+    <!-- Google Fonts: Shippori Mincho, Bodoni Moda, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,700;6..96,900&family=JetBrains+Mono:wght@400;500;700&family=Shippori+Mincho:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Subtle tactile film-grain & CRT scanline overlay (pointer-events: none) -->
+    <div class="crt-overlay" aria-hidden="true"></div>
+
+    <!-- =========================================================
+         FIXED TOP STUDIO HUD (48px desktop / 44px mobile)
+         ========================================================= -->
+    <header class="studio-hud" role="banner">
+      <div class="hud-left">
+        <a href="#hero" class="hud-brand" id="hud-brand">
+          <span class="hud-brand-name" data-bind="identity.shortName">MRIGANK</span>
+          <span class="hud-sep" aria-hidden="true">//</span>
+          <span class="hud-brand-jp" data-bind="identity.katakana" lang="ja">ミリガンク</span>
+        </a>
+        <div class="hud-status" aria-label="Studio status">
+          <span class="status-square" aria-hidden="true"></span>
+          <span class="status-text" id="hud-status-text">STUDIO ONLINE // MUMBAI</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-switch"
+          aria-label="Toggle console theme between Overdrive and Analog"
+          aria-pressed="false"
+        >
+          <span class="theme-bracket" aria-hidden="true">[</span>
+          <span class="theme-option is-active" data-mode="overdrive">OVERDRIVE</span>
+          <span class="theme-pipe" aria-hidden="true">|</span>
+          <span class="theme-option" data-mode="analog">ANALOG</span>
+          <span class="theme-bracket" aria-hidden="true">]</span>
+        </button>
+      </div>
+
+      <div class="hud-right" aria-label="Studio India standard clock">
+        <span class="clock-item">
+          <span class="clock-city">MUM // GGN</span>
+          <span class="clock-dash" aria-hidden="true">—</span>
+          <time id="clock-ist" class="clock-time">--:--:--</time>
+          <span class="clock-zone">IST</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         RIGHT-MARGIN dB SCROLL TELEMETRY RAIL (Desktop >= 768px)
+         ========================================================= -->
+    <aside class="db-rail" aria-hidden="true">
+      <div class="db-rail-header">dB</div>
+      <div class="db-track" id="db-track">
+        <div class="db-fill" id="db-fill"></div>
+        <div class="db-needle" id="db-needle"></div>
+
+        <ul class="db-ticks">
+          <li class="db-tick" data-db="0dB"><span>0dB</span></li>
+          <li class="db-tick" data-db="-3dB"><span>-3</span></li>
+          <li class="db-tick" data-db="-6dB"><span>-6</span></li>
+          <li class="db-tick" data-db="-12dB"><span>-12</span></li>
+          <li class="db-tick" data-db="-24dB"><span>-24</span></li>
+          <li class="db-tick" data-db="-48dB"><span>-48</span></li>
+          <li class="db-tick" data-db="-∞"><span>-∞</span></li>
+        </ul>
+      </div>
+      <div class="db-readout" id="db-readout">00%</div>
+    </aside>
+
+    <!-- =========================================================
+         MAIN CONSOLE WORKSPACE
+         ========================================================= -->
+    <main class="console-main">
+      <!-- Non-Interactive Background Evangelion FUI & ASCII Schematic Layer -->
+      <div id="eva-telemetry-bg" aria-hidden="true">
+        <!-- Global NERV Hexagonal Honeycomb Watermark (Multi-tone Purple/Blue/Red) -->
+        <svg class="eva-hex-grid" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+          <defs>
+            <pattern
+              id="nerv-hex-pattern"
+              width="60"
+              height="104"
+              patternUnits="userSpaceOnUse"
+            >
+              <polygon
+                points="30,2 58,18 58,50 30,66 2,50 2,18"
+                fill="none"
+                stroke="var(--eva-purple-bright)"
+                stroke-width="1"
+              />
+              <polygon
+                points="30,54 58,70 58,102 30,118 2,102 2,70"
+                fill="none"
+                stroke="var(--eva-blue)"
+                stroke-width="1"
+                transform="translate(30, -52)"
+              />
+              <polygon
+                points="30,54 58,70 58,102 30,118 2,102 2,70"
+                fill="none"
+                stroke="var(--eva-red)"
+                stroke-width="1"
+                transform="translate(-30, -52)"
+              />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#nerv-hex-pattern)" />
+        </svg>
+
+        <!-- Hero Right-Background ASCII Electric Guitar Schematic (scroll drift via rAF) -->
+        <pre class="eva-ascii-guitar" id="eva-ascii-guitar"><span class="ascii-blue">           [6] [5] [4] [3] [2] [1]</span>
+<span class="ascii-purple">          __|___|___|___|___|___|__</span>
+<span class="ascii-purple">         |  <span class="ascii-red">o   o   o   o   o   o</span>  |</span>  <span class="ascii-blue">&lt;- HEADSTOCK // TUNERS</span>
+<span class="ascii-purple">         |_________________________|</span>
+<span class="ascii-purple">               | <span class="ascii-blue">| | | | |</span> |</span>        <span class="ascii-red">&lt;- NUT [42.0mm]</span>
+<span class="ascii-purple">               | <span class="ascii-blue">E A D G B e</span> |</span>
+<span class="ascii-purple">               | <span class="ascii-blue">| | | | |</span> |</span>
+<span class="ascii-purple">               |-------------|</span>      <span class="ascii-blue">FRET 01</span>
+<span class="ascii-purple">               | <span class="ascii-blue">| | | | |</span> |</span>
+<span class="ascii-purple">               |-------------|</span>      <span class="ascii-blue">FRET 03</span>
+<span class="ascii-purple">               | <span class="ascii-blue">| | <span class="ascii-red">*</span> | |</span> |</span>        <span class="ascii-red">&lt;- 440Hz // HARMONIC_NODE</span>
+<span class="ascii-purple">               |-------------|</span>      <span class="ascii-blue">FRET 05</span>
+<span class="ascii-purple">               | <span class="ascii-blue">| | | | |</span> |</span>
+<span class="ascii-purple">               |-------------|</span>      <span class="ascii-blue">FRET 07</span>
+<span class="ascii-purple">               | <span class="ascii-blue">| | <span class="ascii-red">*</span> | |</span> |</span>        <span class="ascii-blue">FRET 09</span>
+<span class="ascii-purple">               |-------------|</span>
+<span class="ascii-purple">               | <span class="ascii-blue">| | | | |</span> |</span>
+<span class="ascii-purple">               |-------------|</span>      <span class="ascii-red">FRET 12 [OCTAVE_LOCK]</span>
+<span class="ascii-purple">           ____| <span class="ascii-blue">| | | | |</span> |____</span>
+<span class="ascii-purple">         /     |-------------|   \</span>
+<span class="ascii-purple">        /   ___|_|_|_|_|_|_|_|_   \</span>
+<span class="ascii-purple">       |   |  <span class="ascii-red">[===============]</span> |  |</span> <span class="ascii-red">&lt;- NECK_HUMBUCKER</span>
+<span class="ascii-purple">       |   |  <span class="ascii-blue">|  o o o o o o  |</span> |  |</span>
+<span class="ascii-purple">       |   |__|_______________|_|  |</span>
+<span class="ascii-purple">       |      | <span class="ascii-blue">| | | | |</span> |        |</span>
+<span class="ascii-purple">       |   ___|_|_|_|_|_|_|_|___   |</span>
+<span class="ascii-purple">       |  |   <span class="ascii-red">[===============]</span> |  |</span> <span class="ascii-red">&lt;- BRIDGE_HUMBUCKER</span>
+<span class="ascii-purple">       |  |   <span class="ascii-blue">|  o o o o o o  |</span> |  |</span>
+<span class="ascii-purple">       |  |___|_______________|_|  |</span>
+<span class="ascii-purple">       |      <span class="ascii-red">|===============|</span>    |</span> <span class="ascii-blue">&lt;- TUNE-O-MATIC_BRIDGE</span>
+<span class="ascii-purple">        \     |  <span class="ascii-red">_   _   _</span>    |   /</span>
+<span class="ascii-purple">         \    | <span class="ascii-blue">(_) (_) (_)</span>   |  /</span>   <span class="ascii-blue">&lt;- VOL // TONE // 3-WAY</span>
+<span class="ascii-purple">          \___'---------------'_/</span>
+<span class="ascii-purple">                   | |</span>
+<span class="ascii-red">              [ OUTPUT_JACK ]</span>
+<span class="ascii-blue">        SCALE: 25.5" // 6-STR E-A-D-G-B-E</span></pre>
+
+        <!-- Section 02 Background: Dual-Channel Entry-Plug Synchronization Sine Wave -->
+        <div class="eva-bg-band eva-bg-works" id="eva-bg-works">
+          <svg
+            class="eva-sync-wave"
+            viewBox="0 0 1200 320"
+            preserveAspectRatio="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <line
+              x1="0"
+              y1="160"
+              x2="1200"
+              y2="160"
+              stroke="var(--eva-purple-bright)"
+              stroke-opacity="0.7"
+              stroke-width="1"
+              stroke-dasharray="4 6"
+            />
+            <path
+              d="M0,160 C80,30 160,290 240,160 C320,30 400,290 480,160 C560,30 640,290 720,160 C800,30 880,290 960,160 C1040,30 1120,290 1200,160"
+              fill="none"
+              stroke="var(--eva-blue)"
+              stroke-width="1.2"
+            />
+            <path
+              d="M0,160 C90,260 150,60 240,160 C330,260 390,60 480,160 C570,260 630,60 720,160 C810,260 870,60 960,160 C1050,260 1110,60 1200,160"
+              fill="none"
+              stroke="var(--eva-red)"
+              stroke-width="1.2"
+            />
+            <line
+              x1="240"
+              y1="20"
+              x2="240"
+              y2="300"
+              stroke="var(--eva-purple-bright)"
+              stroke-opacity="0.65"
+              stroke-width="1"
+              stroke-dasharray="2 4"
+            />
+            <line
+              x1="600"
+              y1="20"
+              x2="600"
+              y2="300"
+              stroke="var(--eva-purple-bright)"
+              stroke-opacity="0.65"
+              stroke-width="1"
+              stroke-dasharray="2 4"
+            />
+            <line
+              x1="960"
+              y1="20"
+              x2="960"
+              y2="300"
+              stroke="var(--eva-purple-bright)"
+              stroke-opacity="0.65"
+              stroke-width="1"
+              stroke-dasharray="2 4"
+            />
+          </svg>
+        </div>
+
+        <!-- Section 03 Background: Concentric Octagonal AT-Field Reticle -->
+        <div class="eva-bg-band eva-bg-ledger" id="eva-bg-ledger">
+          <svg
+            class="eva-atfield-bg"
+            viewBox="0 0 600 600"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <line
+              x1="300"
+              y1="10"
+              x2="300"
+              y2="590"
+              stroke="var(--eva-purple-bright)"
+              stroke-opacity="0.65"
+              stroke-width="1"
+              stroke-dasharray="4 6"
+            />
+            <line
+              x1="10"
+              y1="300"
+              x2="590"
+              y2="300"
+              stroke="var(--eva-purple-bright)"
+              stroke-opacity="0.65"
+              stroke-width="1"
+              stroke-dasharray="4 6"
+            />
+            <polygon
+              points="300,30 491,109 570,300 491,491 300,570 109,491 30,300 109,109"
+              fill="none"
+              stroke="var(--eva-purple-bright)"
+              stroke-width="1.2"
+            />
+            <polygon
+              points="300,85 452,148 515,300 452,452 300,515 148,452 85,300 148,148"
+              fill="none"
+              stroke="var(--eva-blue)"
+              stroke-width="1.1"
+            />
+            <polygon
+              points="300,140 413,187 460,300 413,413 300,460 187,413 140,300 187,187"
+              fill="none"
+              stroke="var(--eva-red)"
+              stroke-width="1.2"
+            />
+            <polygon
+              points="300,195 374,226 405,300 374,374 300,405 226,374 195,300 226,226"
+              fill="none"
+              stroke="var(--eva-blue)"
+              stroke-width="1"
+            />
+            <circle cx="300" cy="300" r="24" fill="none" stroke="var(--eva-red)" stroke-width="1.2" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- -------------------------------------------------------
+           SECTION 01: KON ICHIKAWA / EVANGELION TITLE-CARD HERO
+           ------------------------------------------------------- -->
+      <section id="hero" class="hero-section" aria-label="Artist Title Card">
+        <div class="hero-frame">
+          <!-- Four-corner registration crosshairs -->
+          <span class="reg-cross reg-tl" aria-hidden="true">+</span>
+          <span class="reg-cross reg-tr" aria-hidden="true">+</span>
+          <span class="reg-cross reg-bl" aria-hidden="true">+</span>
+          <span class="reg-cross reg-br" aria-hidden="true">+</span>
+
+          <!-- Intersection Telemetry Callouts -->
+          <span class="eva-callout eva-callout-tl" aria-hidden="true">SYS_STATUS: NOMINAL</span>
+          <span class="eva-callout eva-callout-tr" aria-hidden="true">SAMPLE_RATE: 48.0kHz / 24-BIT</span>
+          <span class="eva-callout eva-callout-bl" aria-hidden="true">SYNC_RATIO: 98.7%</span>
+
+          <!-- Ultra-faint vertical katakana watermark along left edge -->
+          <span class="hero-vertical-watermark" aria-hidden="true" lang="ja" data-bind="identity.katakana">
+            ミリガンク
+          </span>
+
+          <!-- Top architectural telemetry strip inside hero frame -->
+          <div class="hero-meta-bar">
+            <span class="mono-label" id="hero-dossier">
+              FILE: MS-2026 // MUMBAI — SECTOR 53, GURGAON // SOUND ONLY
+            </span>
+            <span class="mono-label hero-sync" id="hero-sync">
+              SYS_STATUS: NOMINAL // SYNC 98.7%
+            </span>
+          </div>
+
+          <!-- Asymmetric 8 / 4 Desktop Grid -->
+          <div class="hero-grid">
+            <!-- LEFT COLUMN (8fr): Matisse Title Card Typography & Triggers -->
+            <div class="hero-col-left">
+              <div class="hero-kicker-row">
+                <span class="mono-label hero-index">SEC.01 // TITLE CARD</span>
+                <span class="mono-label hero-loc-stamp" data-bind="identity.location">
+                  MUMBAI // GURGAON
+                </span>
+              </div>
+
+              <h1 class="hero-display" aria-label="MRIGANK SINGH">
+                <span class="display-latin" data-bind="identity.name">MRIGANK SINGH</span>
+                <span class="display-katakana" data-bind="identity.katakana" lang="ja">
+                  ミリガンク
+                </span>
+              </h1>
+
+              <div class="hero-rule" aria-hidden="true"></div>
+
+              <div class="hero-descriptor-block">
+                <p class="hero-tagline" data-bind="identity.tagline">
+                  Producer, guitarist, mix engineer, and composer operating across Mumbai and Gurgaon—merging math rock, progressive metal, and glitchpop with flamenco virtuosity and Indian film scoring.
+                </p>
+                <div class="hero-coordinates" id="hero-coordinates">
+                  <span class="coord-chip">MUMBAI</span>
+                  <span class="coord-chip">SECTOR 53, GURGAON</span>
+                </div>
+              </div>
+
+              <nav class="hero-triggers" aria-label="Primary console navigation">
+                <a href="#works" class="console-trigger trigger-primary">
+                  [ 01 // ENTER SOUND ARCHIVE ]
+                </a>
+                <a href="#contact" class="console-trigger trigger-secondary">
+                  [ 02 // INITIATE SESSION ]
+                </a>
+              </nav>
+            </div>
+
+            <!-- RIGHT COLUMN (4fr): MAGI Chamfered AT-Field Optical Sensor -->
+            <div class="hero-col-right">
+              <div class="optical-module">
+                <div class="optical-header">
+                  <span class="mono-label">OPTICAL_BAY // 01</span>
+                  <span class="mono-label optical-badge">STANDBY</span>
+                </div>
+
+                <!-- Chamfered polygonal shell (outer 1px border layer + inner surface) -->
+                <div class="chamfer-border-shell">
+                  <div class="chamfer-inner">
+                    <div class="sensor-grid-overlay" aria-hidden="true"></div>
+
+                    <svg
+                      class="at-field-svg"
+                      viewBox="0 0 320 360"
+                      xmlns="http://www.w3.org/2000/svg"
+                      role="img"
+                      aria-label="NERV acoustic AT-Field target telemetry graphic"
+                    >
+                      <rect
+                        x="16"
+                        y="16"
+                        width="288"
+                        height="328"
+                        fill="none"
+                        stroke="var(--eva-purple-bright)"
+                        stroke-opacity="0.34"
+                        stroke-width="1"
+                      />
+                      <line
+                        x1="160"
+                        y1="16"
+                        x2="160"
+                        y2="344"
+                        stroke="var(--eva-purple-bright)"
+                        stroke-opacity="0.36"
+                        stroke-width="1"
+                        stroke-dasharray="3 4"
+                      />
+                      <line
+                        x1="16"
+                        y1="168"
+                        x2="304"
+                        y2="168"
+                        stroke="var(--eva-purple-bright)"
+                        stroke-opacity="0.36"
+                        stroke-width="1"
+                        stroke-dasharray="3 4"
+                      />
+                      <polygon
+                        points="160,44 248,80 284,168 248,256 160,292 72,256 36,168 72,80"
+                        fill="none"
+                        stroke="var(--eva-purple-bright)"
+                        stroke-width="1.5"
+                      />
+                      <polygon
+                        points="160,72 228,100 256,168 228,236 160,264 92,236 64,168 92,100"
+                        fill="none"
+                        stroke="var(--eva-blue)"
+                        stroke-opacity="0.88"
+                        stroke-width="1.15"
+                      />
+                      <polygon
+                        points="160,100 208,120 228,168 208,216 160,236 112,216 92,168 112,120"
+                        fill="none"
+                        stroke="var(--eva-red)"
+                        stroke-width="1.25"
+                      />
+                      <polygon
+                        points="160,128 188,140 200,168 188,196 160,208 132,196 120,168 132,140"
+                        fill="none"
+                        stroke="var(--eva-purple-bright)"
+                        stroke-width="1"
+                      />
+                      <polyline
+                        points="28,168 62,168 76,184 92,152 108,194 124,140 140,180 160,168 180,156 196,196 212,144 228,184 244,154 258,168 292,168"
+                        fill="none"
+                        stroke="var(--eva-blue)"
+                        stroke-opacity="0.72"
+                        stroke-width="1"
+                      />
+                      <polyline
+                        points="28,168 62,168 76,142 92,194 108,126 124,208 140,150 160,168 180,186 196,130 212,202 228,144 244,190 258,168 292,168"
+                        fill="none"
+                        stroke="var(--eva-acid)"
+                        stroke-width="1"
+                      />
+                      <circle
+                        cx="160"
+                        cy="168"
+                        r="8"
+                        fill="none"
+                        stroke="var(--eva-red)"
+                        stroke-width="1.5"
+                      />
+                      <rect
+                        x="158"
+                        y="166"
+                        width="4"
+                        height="4"
+                        fill="var(--eva-blue)"
+                      />
+                      <path
+                        d="M28 42 L28 28 L42 28 M278 28 L292 28 L292 42 M28 318 L28 332 L42 332 M278 332 L292 332 L292 318"
+                        fill="none"
+                        stroke="var(--eva-purple-bright)"
+                        stroke-width="1.5"
+                      />
+                      <text
+                        x="32"
+                        y="314"
+                        fill="var(--eva-purple-bright)"
+                        font-family="JetBrains Mono, monospace"
+                        font-size="9"
+                        letter-spacing="1"
+                      >
+                        AT-FIELD // HARMONIC PHASE LOCK
+                      </text>
+                      <text
+                        x="288"
+                        y="46"
+                        text-anchor="end"
+                        fill="var(--eva-blue)"
+                        font-family="JetBrains Mono, monospace"
+                        font-size="9"
+                        letter-spacing="1"
+                      >
+                        48.0KHZ / 24-BIT
+                      </text>
+                    </svg>
+
+                    <div class="optical-readout">
+                      <span class="readout-line">
+                        VISUAL_FEED: UNIT-01_OPTICAL_BAY.RAW // STANDBY
+                      </span>
+                      <span class="readout-sub">
+                        CH_INPUT: BALANCED XLR // PHANTOM +48V OFF
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="optical-footer">
+                  <span class="mono-label">MAGI_SENSOR_01</span>
+                  <span class="mono-label">PHASE: 0.00°</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Razor-thin 5px 45-degree diagonal NERV hazard stripe -->
+          <div class="nerv-hazard-strip" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------
+           SECTION 02: SEELE "SOUND ONLY" ARCHIVE & TELEMETRY INSPECTOR
+           ------------------------------------------------------- -->
+      <section id="works" class="console-section works-section" aria-labelledby="works-heading">
+        <div class="section-frame">
+          <span class="reg-cross reg-tl" aria-hidden="true">+</span>
+          <span class="reg-cross reg-tr" aria-hidden="true">+</span>
+          <span class="eva-callout eva-callout-tr" aria-hidden="true">PATTERN: BLUE // SOUND_WAVE</span>
+
+          <div class="section-header-block">
+            <div class="section-kicker-row">
+              <span class="mono-label section-stamp">02 // ACOUSTIC ARCHIVE — SOUND ONLY</span>
+              <span class="mono-label" id="works-count">08 MONOLITHS</span>
+            </div>
+            <h2 id="works-heading" class="section-display-title">SELECTED WORKS</h2>
+          </div>
+
+          <div class="works-filter-bar" role="toolbar" aria-label="Filter sound archive by category">
+            <div class="filter-buttons" id="works-filters"></div>
+            <span class="mono-label filter-telemetry" id="filter-telemetry">
+              CHANNEL: ALL // 08 ACTIVE
+            </span>
+          </div>
+
+          <div class="works-split">
+            <!-- LEFT (7 cols): SEELE Monolith Grid -->
+            <div class="works-monolith-col">
+              <div class="monolith-grid" id="monolith-grid" role="list"></div>
+            </div>
+
+            <!-- RIGHT (5 cols): Sticky MAGI Telemetry Inspector -->
+            <aside class="works-inspector-col" aria-label="MAGI Telemetry Inspector">
+              <div class="magi-inspector" id="magi-inspector">
+                <span class="reg-cross reg-tl" aria-hidden="true">+</span>
+                <span class="reg-cross reg-tr" aria-hidden="true">+</span>
+                <span class="reg-cross reg-bl" aria-hidden="true">+</span>
+                <span class="reg-cross reg-br" aria-hidden="true">+</span>
+
+                <div class="inspector-top-bar">
+                  <span class="mono-label inspector-id" id="inspector-id">
+                    MAGI_INSPECTOR // SEELE-01
+                  </span>
+                  <span class="mono-label inspector-cat" id="inspector-cat">---</span>
+                </div>
+
+                <div class="inspector-art-frame" id="inspector-art-frame"></div>
+
+                <div class="inspector-title-strip">
+                  <span class="mono-label" id="inspector-index">SIGNAL 01</span>
+                  <h3 class="inspector-track-title" id="inspector-title">---</h3>
+                </div>
+
+                <dl class="inspector-telemetry-grid">
+                  <div class="telemetry-cell telemetry-full">
+                    <dt>ROLE &amp; CREDITS</dt>
+                    <dd id="inspector-role">---</dd>
+                  </div>
+                  <div class="telemetry-cell">
+                    <dt>BPM</dt>
+                    <dd id="inspector-bpm">---</dd>
+                  </div>
+                  <div class="telemetry-cell">
+                    <dt>KEY</dt>
+                    <dd id="inspector-key">---</dd>
+                  </div>
+                  <div class="telemetry-cell">
+                    <dt>TIME SIGNATURE</dt>
+                    <dd id="inspector-timesig">---</dd>
+                  </div>
+                  <div class="telemetry-cell">
+                    <dt>DURATION / STATUS</dt>
+                    <dd id="inspector-duration">---</dd>
+                  </div>
+                  <div class="telemetry-cell telemetry-full">
+                    <dt>ENGINEERING NOTES</dt>
+                    <dd id="inspector-note">---</dd>
+                  </div>
+                  <div class="telemetry-cell telemetry-full">
+                    <dt>SOURCE / STREAMING LINKS</dt>
+                    <dd id="inspector-links" class="telemetry-links-row">---</dd>
+                  </div>
+                </dl>
+              </div>
+            </aside>
+          </div>
+
+          <div class="nerv-hazard-strip" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------
+           SECTION 03: MAGI TRIAD DISCIPLINES & STUDIO LEDGER
+           ------------------------------------------------------- -->
+      <section id="ledger" class="console-section ledger-section" aria-labelledby="ledger-heading">
+        <div class="section-frame">
+          <span class="reg-cross reg-tl" aria-hidden="true">+</span>
+          <span class="reg-cross reg-tr" aria-hidden="true">+</span>
+          <span class="eva-callout eva-callout-tr" aria-hidden="true">SAMPLE_RATE: 48.0kHz / 24-BIT</span>
+
+          <div class="section-header-block">
+            <div class="section-kicker-row">
+              <span class="mono-label section-stamp">03 // CAPABILITIES &amp; PEDIGREE — MAGI SYSTEM</span>
+              <span class="mono-label" id="ledger-count">03 NODES // 09 CREDITS</span>
+            </div>
+            <h2 id="ledger-heading" class="section-display-title">DISCIPLINE &amp; LEDGER</h2>
+          </div>
+
+          <!-- Part A: MAGI 3-Node Discipline Matrix -->
+          <div class="magi-subblock">
+            <div class="subblock-bar">
+              <span class="mono-label">PART A // MAGI TRIAD DISCIPLINES</span>
+              <span class="mono-label">SYSTEM CONSENSUS: 3 / 3 ONLINE</span>
+            </div>
+            <div class="magi-triad-grid" id="magi-triad-grid"></div>
+          </div>
+
+          <!-- Part B: Performance & Education Ledger -->
+          <div class="ledger-subblock">
+            <div class="subblock-bar">
+              <span class="mono-label">PART B // PERFORMANCE, ORCHESTRAL &amp; TRAINING LEDGER</span>
+              <span class="mono-label">VERIFIED LOGS</span>
+            </div>
+            <div class="ledger-table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th scope="col">INDEX</th>
+                    <th scope="col">PROJECT / INSTITUTION</th>
+                    <th scope="col">ROLE / DISCIPLINE</th>
+                    <th scope="col">LOCATION / CONTEXT</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="nerv-hazard-strip" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------
+           SECTION 04: TRANSMISSION TERMINAL (#contact)
+           ------------------------------------------------------- -->
+      <footer id="contact" class="scaffold-section scaffold-footer" aria-labelledby="contact-heading">
+        <div class="scaffold-inner">
+          <div class="scaffold-header">
+            <span class="mono-label">SEC.04 // TRANSMISSION TERMINAL</span>
+            <span class="mono-label">DIRECT LINE // MUMBAI — SECTOR 53, GURGAON</span>
+          </div>
+          <h2 id="contact-heading" class="scaffold-title">INITIATE SESSION</h2>
+          <div class="scaffold-contact-row" id="scaffold-contact-row">
+            <a href="mailto:singhmrigank.ms@gmail.com" class="mono-link" id="contact-email">
+              singhmrigank.ms@gmail.com
+            </a>
+            <span class="hud-sep" aria-hidden="true">//</span>
+            <a href="https://wa.me/919818663938" class="mono-link" id="contact-phone">
+              +91-9818663938
+            </a>
+          </div>
+          <div class="scaffold-social-row" id="scaffold-social-row" aria-label="External streaming and profile channels"></div>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Single Source of Truth + Console Controller -->
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
